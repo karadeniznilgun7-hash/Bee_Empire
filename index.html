@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bee Empire - Publisher Demo</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background: radial-gradient(circle,#111,#000);
+  color:#ffd84d;
+  text-align:center;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+h1{ color:#ffcc00; margin-top:20px; }
+
+.bee{
+  font-size:100px;
+  margin:20px auto;
+  transition: transform 0.1s ease;
+  cursor: pointer;
+  user-select: none;
+  width: max-content;
+}
+
+.bounce{ transform:scale(1.2); }
+
+.panel{
+  background:#1a1a1a;
+  margin:15px auto;
+  padding:15px;
+  border-radius:12px;
+  width:90%;
+  max-width:420px;
+  box-sizing: border-box;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:bold;
+  background:#ffcc00;
+  color:#000;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+button:active{ transform:scale(0.97); }
+
+button.prestige-btn {
+  background:#ff4df0;
+  color:#fff;
+}
+
+.small{ color:#aaa; font-size:13px; }
+
+/* Yüzen Bal Efekti Düzenlemesi */
+.floating{
+  position:absolute;
+  font-size:24px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: up 1s ease-out forwards;
+  z-index: 100;
+}
+
+@keyframes up{
+  0%{opacity:1; transform:translateY(0) scale(1);}
+  100%{opacity:0; transform:translateY(-150px) scale(0.8);}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐝 BEE EMPIRE</h1>
+<!-- Arıya tıklandığında da bal kazanılması için klik eklendi -->
+<div class="bee" id="bee" onclick="tap()">🐝</div>
+
+<div class="panel">
+  <h2>🍯 <span id="honey">0</span></h2>
+  <p class="small">Tap Bee or Button → Upgrade → Grow Empire</p>
+</div>
+
+<div class="panel">
+  <button onclick="tap()">⚡ TAP +<span id="clickPower">1</span></button>
+  <button onclick="buyAuto()">🤖 AUTO BEE (💰 <span id="cost">10</span>)</button>
+  <button class="prestige-btn" onclick="triggerPrestige()">🔥 PRESTIGE (Req: 100)</button>
+</div>
+
+<div class="panel">
+  <p>🤖 Auto: <span id="auto">0</span></p>
+  <p>🏆 Prestige: <span id="prestige">0</span></p>
+</div>
+
+<script>
+let honey = 0;
+let clickPower = 1;
+let auto = 0;
+let cost = 10;
+let prestigeLevel = 0;
+
+const bee = document.getElementById("bee");
+
+// Arayüzü güncelleyen ana fonksiyon
+function updateUI(){
+  let multiplier = prestigeLevel + 1;
+  document.getElementById("honey").innerText = Math.floor(honey);
+  document.getElementById("clickPower").innerText = clickPower * multiplier;
+  document.getElementById("auto").innerText = auto * multiplier;
+  document.getElementById("cost").innerText = cost;
+  document.getElementById("prestige").innerText = prestigeLevel;
+}
+
+// Arı zıplama animasyonu
+function anim(){
+  bee.classList.add("bounce");
+  setTimeout(()=>bee.classList.remove("bounce"), 100);
+}
+
+// Ekranda yüzen +Bal efekti (Hatalar düzeltildi)
+function floatEffect() {
+  let f = document.createElement("div");
+  f.className = "floating";
+  let multiplier = prestigeLevel + 1;
+  let earned = clickPower * multiplier;
+  f.innerText = "🍯 +" + earned;
+  
+  // Tıklama efektinin arının çevresinde çıkması sağlandı
+  f.style.left = (Math.random() * 40 + 30) + "%";
+  f.style.top = "30%";
+  
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(), 1000);
+}
+
+// Tıklama Fonksiyonu
+function tap(){
+  let multiplier = prestigeLevel + 1;
+  honey += clickPower * multiplier;
+  anim();
+  floatEffect();
+  updateUI();
+}
+
+// Otomatik Arı Satın Alma
+function buyAuto(){
+  if(honey >= cost){
+    honey -= cost;
+    auto++;
+    cost = Math.floor(cost * 1.5);
+    updateUI();
+  } else {
+    alert("Yetersiz bal! En az " + cost + " bal gerekiyor.");
+  }
+}
+
+// Prestij Fonksiyonu (Çakışmaları önlemek için ismi değiştirildi)
+function triggerPrestige(){
+  if(honey >= 100){
+    prestigeLevel++;
+    honey = 0;
+    auto = 0;
+    clickPower = 1;
+    cost = 10;
+    updateUI();
+    alert("🔥 Prestige Aktif Edildi! Üretim katlandı!");
+  } else {
+    alert("Prestij için en her turda en az 100 bal toplamalısın!");
+  }
+}
+
+// Saniyelik Otomatik Bal Üretimi
+setInterval(()=>{
+  let multiplier = prestigeLevel + 1;
+  honey += auto * multiplier;
+  updateUI();
+}, 1000);
+
+// İlk yükleme açılışı
+updateUI();
+</script>
+
+</body>
+</html>
